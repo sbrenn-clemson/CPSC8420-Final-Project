@@ -76,17 +76,17 @@ def test_methods(A, y, theta_true, Delta=1.0):
     deltas = [0.1, 0.5, 1.0, 2.0, 5.0]
     
     for Delta in deltas:
-        theta_huber, iterations, converged = HuberGD(A, y, Delta)
+        theta_huber, iterations, converged, _ = HuberGD(A, y, Delta)
         errors[f"Huber GD (Delta={Delta})"] = np.linalg.norm(theta_huber - theta_true)
 
 
     # LAD ADMM
-    theta_lad, iterations, converged = LAD_ADMM(A, y)
+    theta_lad, iterations, converged, _ = LAD_ADMM(A, y)
     errors["LAD ADMM"] = np.linalg.norm(theta_lad - theta_true)
 
     # Huber IRLS (add when implemented)
     for Delta in deltas:
-        theta_huber_irls, iterations, converged = HuberIRLS(A, y, Delta)
+        theta_huber_irls, iterations, converged, _ = HuberIRLS(A, y, Delta)
         errors[f"Huber IRLS (Delta={Delta})"] = np.linalg.norm(theta_huber_irls - theta_true)
 
     # Ridge Regression

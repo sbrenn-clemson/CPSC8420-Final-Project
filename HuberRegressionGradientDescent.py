@@ -1,10 +1,13 @@
 import numpy as np
+import matplotlib.pyplot as plt
 from sklearn.linear_model import SGDRegressor
 
 def HuberGD(A, y, Delta, tol = 1e-6, max_iterations = 100000):
     converged = False
     # Get the Dimensions of the Inputs and Features
     n, d = A.shape
+
+    objective_history = []
     
     # Initialize the Update
     theta = np.zeros(d)
@@ -28,11 +31,13 @@ def HuberGD(A, y, Delta, tol = 1e-6, max_iterations = 100000):
                 gradient = gradient + Delta * np.sign(r) * a_i
         theta = theta - stepsize * gradient
 
+        objective_history.append(huber_objective(theta, A, y, Delta))
+
         l2norm = np.linalg.norm(theta - theta_old, 2)
         if l2norm <= tol:
             converged = True
             break
-    return theta, num_iterations, converged
+    return theta, num_iterations, converged, objective_history
 
 def huber_objective(theta, A, y, Delta=1.0):
     r = A @ theta - y
@@ -59,7 +64,7 @@ if __name__ == "__main__":
     A_std = (A - np.mean(A, axis=0)) / np.std(A, axis=0)
     A_std = np.column_stack((np.ones(A_std.shape[0]), A_std))
     
-    theta, iterations, converged = HuberGD(A_std, y, 1)
+    theta, iterations, converged, objective_history = HuberGD(A_std, y, 1)
     
     print("Theta:", theta)
     print("Iterations:", iterations)
@@ -85,3 +90,11 @@ if __name__ == "__main__":
     print("Coefficient difference:", np.linalg.norm(theta - theta_sklearn))
     print("Our objective:", huber_objective(theta, A_std, y))
     print("Sklearn objective:", huber_objective(theta_sklearn, A_std, y))
+    
+    # objective vs iteration plot
+    plt.plot(range(1, len(objective_history) + 1), objective_history)
+    plt.xlabel("Iteration")
+    plt.ylabel("Huber Objective")
+    plt.title("Huber Gradient Descent Objective vs. Iteration")
+    plt.grid(True)
+    plt.show()

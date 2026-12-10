@@ -78,7 +78,7 @@ def train_test_methods(Atrain, ytrain, Atest, ytest):
     deltas = [0.1, 0.5, 1.0, 2.0, 5.0]
     
     for Delta in deltas:
-        theta_huberGD, iterations, converged = HuberGD(Atrain, ytrain, Delta)
+        theta_huberGD, iterations, converged, _ = HuberGD(Atrain, ytrain, Delta)
         pred_huberGD = Atest @ theta_huberGD
 
         errors[f"Huber GD (Delta={Delta})"] = geterror(pred_huberGD, ytest)
@@ -112,7 +112,7 @@ def train_test_methods(Atrain, ytrain, Atest, ytest):
 
 
     # LAD ADMM
-    theta_lad, iterations, converged = LAD_ADMM(Atrain, ytrain)
+    theta_lad, iterations, converged, _ = LAD_ADMM(Atrain, ytrain)
     pred_lad = Atest @ theta_lad
     errors["LAD ADMM"] = geterror(pred_lad, ytest)
     # print("Done LAD ADMM")
@@ -131,7 +131,7 @@ def train_test_methods(Atrain, ytrain, Atest, ytest):
 
     # Huber IRLS (add when implemented)
     for Delta in deltas:
-        theta_huberIRLS, iterations, converged = HuberIRLS(Atrain, ytrain, Delta)
+        theta_huberIRLS, iterations, converged, _ = HuberIRLS(Atrain, ytrain, Delta)
         pred_huberIRLS = Atest @ theta_huberIRLS
         errors[f"Huber IRLS (Delta={Delta})"] = geterror(pred_huberIRLS, ytest)
         # print(f"Done huber IRLS {Delta} in {iterations}")

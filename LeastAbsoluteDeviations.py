@@ -1,10 +1,13 @@
 import numpy as np
+import matplotlib.pyplot as plt
 from sklearn.linear_model import QuantileRegressor
 
 def LAD_ADMM(A, y, rho = 1.0, tol1 = 1e-5, tol2 = 1e-3, max_iterations = 100000):
     converged = False
     # Get the Dimensions of the Inputs and Features
     n, d = A.shape
+
+    objective_history = []
     
     # Initialize the ADMM Updates
     theta = np.zeros(d)
@@ -25,6 +28,8 @@ def LAD_ADMM(A, y, rho = 1.0, tol1 = 1e-5, tol2 = 1e-3, max_iterations = 100000)
         
         # Update mu
         mu = mu + (rho * (A @ theta - z - y))
+
+        objective_history.append(lad_objective())
         
         # Check for Convergence
         if np.linalg.norm(A @ theta - z - y) <= tol1:
@@ -34,7 +39,10 @@ def LAD_ADMM(A, y, rho = 1.0, tol1 = 1e-5, tol2 = 1e-3, max_iterations = 100000)
     
     #print("Primal residual:", np.linalg.norm(A @ theta - z - y))
     #print("Dual residual:", np.linalg.norm(rho * A.T @ (z - z_old)))
-    return theta, num_iterations, converged
+    return theta, num_iterations, converged, objective_history
+
+def lad_objective():
+    return 0 # placeholder function
 
 if __name__ == "__main__":
     # Load the red wine quality dataset
@@ -51,7 +59,7 @@ if __name__ == "__main__":
 
     A_std = (A - np.mean(A, axis = 0)) / np.std(A, axis = 0)
     A_std = np.column_stack((np.ones(A_std.shape[0]), A_std))
-    theta, iterations, converged = LAD_ADMM(A_std, y)
+    theta, iterations, converged, objective_history = LAD_ADMM(A_std, y)
     
     print("Iterations:", iterations)
     print("Converged:", converged)
@@ -77,3 +85,11 @@ if __name__ == "__main__":
     print("Scikit-Learn LAD objective:", objective_sklearn)
     print("Objective difference:", abs(objective_admm - objective_sklearn))
     print("Coefficient difference:", np.linalg.norm(theta - theta_sklearn))
+
+    # objective vs iteration plot
+    plt.plot(range(1, len(objective_history) + 1), objective_history)
+    plt.xlabel("Iteration")
+    plt.ylabel("LAD Objective")
+    plt.title("Least Absolute Deviations Objective vs. Iteration")
+    plt.grid(True)
+    plt.show()
