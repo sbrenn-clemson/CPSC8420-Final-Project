@@ -30,3 +30,6 @@ Dataset for modelling sales data for different weeks and walmart store locations
 Dataset for modelling the quality of wine from various different attributes. Retrieved from https://archive.ics.uci.edu/dataset/186/wine+quality
 ### datasets/winequality-white.csv
 Unused. Retrieved from https://archive.ics.uci.edu/dataset/186/wine+quality
+
+## Derivations
+On-paper derivations of the algorithms used, labelled as named. 
