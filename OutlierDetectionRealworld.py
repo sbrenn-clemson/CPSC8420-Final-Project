@@ -15,9 +15,6 @@ def run_experiment(A, y, seed=626):
 
     results = {}
 
-    
-
-    
     Atrain, Atest, ytrain, ytest = train_test_split(
         A, y, test_size=0.2, random_state=seed
     )
@@ -88,7 +85,7 @@ def train_test_methods(Atrain, ytrain, Atest, ytest):
     for Delta in deltas:
         model_huber = SGDRegressor(
             loss="huber",
-            epsilon=1.0,
+            epsilon=Delta,
             penalty=None,
             fit_intercept=False,
             max_iter=100000,
@@ -98,18 +95,6 @@ def train_test_methods(Atrain, ytrain, Atest, ytest):
         pred_huber_sklearn = model_huber.predict(Atest)
         errors[f"Huber sklearn (Delta={Delta})"] = geterror(pred_huber_sklearn, ytest)
         # print(f"Done huber sklearn {Delta} in {iterations}")
-        
-    # for Delta in deltas:
-    #     model = HuberRegressor(
-    #         epsilon=Delta,
-    #         alpha=0.0,
-    #         fit_intercept=False,
-    #         max_iter=1000
-    #     )
-    #     model.fit(Atrain, ytrain)
-    #     pred = model.predict(Atest)
-    #     errors[f"Huber sklearn 2 (Delta={Delta})"] = geterror(pred, ytest)
-
 
     # LAD ADMM
     theta_lad, iterations, converged, _ = LAD_ADMM(Atrain, ytrain)

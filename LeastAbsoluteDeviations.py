@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.linear_model import QuantileRegressor
 
-def LAD_ADMM(A, y, rho = 1.0, tol1 = 1e-5, tol2 = 1e-3, max_iterations = 100000):
+def LAD_ADMM(A, y, rho = 1.0, tol1 = 1e-4, tol2 = 1e-3, max_iterations = 100000):
     converged = False
     # Get the Dimensions of the Inputs and Features
     n, d = A.shape
@@ -29,7 +29,7 @@ def LAD_ADMM(A, y, rho = 1.0, tol1 = 1e-5, tol2 = 1e-3, max_iterations = 100000)
         # Update mu
         mu = mu + (rho * (A @ theta - z - y))
 
-        objective_history.append(lad_objective())
+        objective_history.append(lad_objective(A, theta, y))
         
         # Check for Convergence
         if np.linalg.norm(A @ theta - z - y) <= tol1:
@@ -41,8 +41,9 @@ def LAD_ADMM(A, y, rho = 1.0, tol1 = 1e-5, tol2 = 1e-3, max_iterations = 100000)
     #print("Dual residual:", np.linalg.norm(rho * A.T @ (z - z_old)))
     return theta, num_iterations, converged, objective_history
 
-def lad_objective():
-    return 0 # placeholder function
+def lad_objective(A, theta, y):
+    r = A @ theta - y
+    return np.linalg.norm(r, 1) 
 
 if __name__ == "__main__":
     # Load the red wine quality dataset
@@ -77,8 +78,8 @@ if __name__ == "__main__":
     theta_sklearn = model.coef_
     
     # Calculate the LAD Objectives
-    objective_admm = np.linalg.norm(A_std @ theta - y, ord=1)
-    objective_sklearn = np.linalg.norm(A_std @ theta_sklearn - y, ord=1)
+    objective_admm = np.linalg.norm(A_std @ theta - y, 1)
+    objective_sklearn = np.linalg.norm(A_std @ theta_sklearn - y, 1)
     
     # Compare Results
     print("ADMM LAD objective:", objective_admm)
