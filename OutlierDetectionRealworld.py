@@ -1,6 +1,4 @@
-
 import numpy as np
-import matplotlib.pyplot as plt
 import pandas as pd
 
 from HuberRegressionGradientDescent import HuberGD
@@ -9,7 +7,7 @@ from LeastAbsoluteDeviations import LAD_ADMM
 from LeastSquares import leastsquares, ridge
 
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import Ridge, SGDRegressor, QuantileRegressor, HuberRegressor
+from sklearn.linear_model import Ridge, SGDRegressor, QuantileRegressor
 
 def run_experiment(A, y, seed=626):
 
@@ -122,43 +120,19 @@ def train_test_methods(Atrain, ytrain, Atest, ytest):
         # print(f"Done huber IRLS {Delta} in {iterations}")
 
     # Ridge Regression
-    theta_ridge = ridge(Atrain, ytrain, 5.0)
+    theta_ridge = ridge(Atrain, ytrain, 1.0)
     pred_ridge = Atest @ theta_ridge
     errors["Ridge"] = geterror(pred_ridge, ytest)
     # print("Done ridge")
 
     #sklearn ridge
-    model_ridge = Ridge(alpha=1.0)
+    model_ridge = Ridge(alpha = 1.0)
     model_ridge.fit(Atrain, ytrain)
     pred_ridge_sklearn = model_ridge.predict(Atest)
     errors["Ridge sklearn"] = geterror(pred_ridge_sklearn, ytest)
     # print("Done ridge sklearn")
 
     return errors
-
-
-
-def plot_results(values, results, xlabel, title):
-
-    plt.figure(figsize=(9, 6))
-
-    for method, errors in results.items():
-        if method == "Least Squares":
-            plt.plot(values, errors, "o--", label=method, linewidth=2.5, zorder=3)
-        elif method == "Ridge":
-            plt.plot(values, errors, "s-", label=method, linewidth=1.5, zorder=2)
-        else:
-            plt.plot(values, errors, "o-", label=method)
-
-    plt.xlabel(xlabel)
-    plt.ylabel("Mean Squared Prediction Error")
-    plt.title(title)
-    plt.legend()
-    plt.grid(True)
-    plt.tight_layout()
-    plt.show()
-
-
 
 if __name__ == "__main__":
     ### Experiment 1: Evaluation on wine dataset

@@ -56,7 +56,10 @@ if __name__ == "__main__":
     # Separate features and target values
     A = data[:, :-1]
     y = data[:, -1]
-
+    
+    # Set Seed for Reproducibility
+    seed = 626
+    
     # Print dataset information
     print("Feature matrix shape:", A.shape)
     print("Target vector shape:", y.shape)
@@ -78,9 +81,10 @@ if __name__ == "__main__":
         penalty=None,
         fit_intercept=False,
         max_iter=100000,
-        tol=1e-6
+        tol=1e-6,
+        random_state = seed
     )
-    
+
     model.fit(A_std, y)
     
     theta_sklearn = model.coef_

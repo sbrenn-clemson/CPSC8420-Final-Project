@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.linear_model import SGDRegressor, HuberRegressor
+from sklearn.linear_model import SGDRegressor
 
 def HuberIRLS(A, y, Delta, tol = 1e-6, max_iterations = 100000):
     converged = False
@@ -48,6 +48,9 @@ if __name__ == "__main__":
     A = data[:, :-1]
     y = data[:, -1]
 
+    # Set Seed for Reproducibility
+    seed = 626
+    
     # Print dataset information
     print("Feature matrix shape:", A.shape)
     print("Target vector shape:", y.shape)
@@ -69,7 +72,8 @@ if __name__ == "__main__":
         penalty=None,
         fit_intercept=False,
         max_iter=100000,
-        tol=1e-6
+        tol=1e-6,
+        random_state = seed
     )
 
     # model = HuberRegressor(

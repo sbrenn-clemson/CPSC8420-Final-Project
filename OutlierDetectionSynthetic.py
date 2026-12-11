@@ -95,19 +95,26 @@ def test_methods(A, y, theta_true, Delta=1.0):
 
     return errors
 
-
-
 def plot_results(values, results, xlabel, title):
 
     plt.figure(figsize=(9, 6))
 
     for method, errors in results.items():
+
         if method == "Least Squares":
-            plt.plot(values, errors, "o--", label=method, linewidth=2.5, zorder=3)
+            plt.plot(values, errors, "o-", label=method, linewidth=2.5, zorder=3)
+
         elif method == "Ridge":
-            plt.plot(values, errors, "s-", label=method, linewidth=1.5, zorder=2)
-        else:
-            plt.plot(values, errors, "o-", label=method)
+            plt.plot(values, errors, "s--", label=method, linewidth=2, zorder=3)
+
+        elif method.startswith("Huber GD"):
+            plt.plot(values, errors, "o-", label=method, linewidth=2)
+
+        elif method.startswith("Huber IRLS"):
+            plt.plot(values, errors, "x--", label=method, linewidth=1.5, markersize=7)
+
+        elif method == "LAD ADMM":
+            plt.plot(values, errors, "d-", label=method, linewidth=2)
 
     plt.xlabel(xlabel)
     plt.ylabel("Coefficient Estimation Error")
@@ -119,18 +126,37 @@ def plot_results(values, results, xlabel, title):
 
 
 
+
+
 if __name__ == "__main__":
 
-    outlier_percentages = [0.0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
+    seeds = [42, 626, 2003, 123456789, 987654321]
 
+    outlier_percentages = [0.0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5]
     outlier_magnitudes = [0, 2, 5, 10, 20, 30, 40, 50]
 
-    # Experiment 1: Vary the percentage of outliers
-    percentage_results = run_experiment(outlier_percentages, "percentage")
+    percentage_runs = []
+    magnitude_runs = []
 
+    for seed in seeds:
+        print(f"Running experiments with seed {seed}")
+
+        percentage_runs.append(run_experiment(outlier_percentages, "percentage", seed=seed))
+        magnitude_runs.append(run_experiment(outlier_magnitudes, "magnitude", seed=seed))
+
+    # Calculate the mean and standard deviation for each method
+    percentage_results = {}
+    magnitude_results = {}
+
+    for method in percentage_runs[0]:
+        errors = np.array([run[method] for run in percentage_runs])
+        percentage_results[method] = np.mean(errors, axis=0)
+
+    for method in magnitude_runs[0]:
+        errors = np.array([run[method] for run in magnitude_runs])
+        magnitude_results[method] = np.mean(errors, axis=0)
+
+    # Plot the average estimation errors
     plot_results(outlier_percentages, percentage_results, "Outlier Percentage", "Estimation Error vs. Outlier Percentage")
 
-    # Experiment 2: Vary the magnitude of outliers
-    magnitude_results = run_experiment(outlier_magnitudes, "magnitude")
-    
     plot_results(outlier_magnitudes, magnitude_results, "Outlier Magnitude", "Estimation Error vs. Outlier Magnitude")
